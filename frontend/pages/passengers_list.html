@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger List — Prometheus Voyage</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/passengers.css">
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="floating-particles">
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+    </div>
+
+    <div class="container passengers-container">
+        <a href="../index.html" class="back-btn">← Back</a>
+        
+        <header class="passengers-header">
+            <h2>
+                <span class="gold">✦</span> 
+                PASSENGER LIST 
+                <span class="gold">✦</span>
+            </h2>
+            <p>All passengers on the Christmas cruise aboard M.V. Prometheus</p>
+            <div class="divider" style="margin: 20px 0 15px;">
+                <span class="divider-line"></span>
+                <span class="divider-diamond">◆</span>
+                <span class="divider-line"></span>
+            </div>
+            <div class="total-count">
+                Total passengers: <span id="totalCount">0</span>
+            </div>
+        </header>
+
+        <div class="category-tabs">
+            <button class="category-tab active" data-class="all">All</button>
+            <button class="category-tab" data-class="1">First Class</button>
+            <button class="category-tab" data-class="2">Tourist Class</button>
+            <button class="category-tab" data-class="3">Third Class</button>
+            <button class="category-tab" data-class="crew">Crew</button>
+        </div>
+
+        <div id="passengerList" class="passenger-list">
+            <div class="loading">Loading...</div>
+        </div>
+
+        <div class="statistics">
+            <div class="stat-item">
+                <span class="stat-label">First Class</span>
+                <span class="stat-value" id="class1Count">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Tourist Class</span>
+                <span class="stat-value" id="class2Count">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Third Class</span>
+                <span class="stat-value" id="class3Count">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Crew</span>
+                <span class="stat-value" id="crewCount">0</span>
+            </div>
+        </div>
+
+        <footer class="footer" style="margin-top: 40px;">
+            <p>© 1927 United States Line — Prometheus Voyage</p>
+            <p class="version">v0.1.0</p>
+        </footer>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/passengers.js"></script>
+</body>
+</html>

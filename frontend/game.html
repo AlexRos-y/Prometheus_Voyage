@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prometheus Voyage — Game</title>
+    
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/game.css">
+    
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="game-container">
+        <!-- ========================================== -->
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ: СУДНО + НОВОСТИ -->
+        <!-- ========================================== -->
+        <div class="game-top">
+            <!-- СУДНО -->
+            <div class="game-ship-view">
+                <div class="ship-frame">
+                    <div class="ship-placeholder">
+                        <span class="ship-icon">🚢</span>
+                        <div class="ship-label">M.V. PROMETHEUS</div>
+                        <div class="ship-location" id="roomNameDisplay">Loading...</div>
+                    </div>
+                    <div class="ship-waves"></div>
+                </div>
+            </div>
+            
+            <!-- НОВОСТИ -->
+            <div class="game-news">
+                <div class="news-header">
+                    <span class="news-time" id="gameTime">🕐 --:-- MSK</span>
+                    <span class="news-date" id="gameDate">-- ------ ----</span>
+                </div>
+                <div class="news-content" id="newsContent">
+                    <!-- Сюда динамически загружаются ивенты -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- СРЕДНЯЯ ПАНЕЛЬ: ЧАТ + ЛОКАЦИЯ -->
+        <!-- ========================================== -->
+        <div class="game-middle">
+            <!-- ЧАТ -->
+            <div class="game-chat">
+                <div class="chat-tabs">
+                    <button class="chat-tab active" data-chat="local">📍 Local</button>
+                    <button class="chat-tab" data-chat="global">🌍 Global</button>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty-state">📭 No messages yet</div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" class="chat-field" id="chatInput" placeholder="Type a message... (@name, #room)" autocomplete="off">
+                    <button class="chat-send" id="chatSend">➤</button>
+                </div>
+                <div class="mention-suggestions" id="mentionSuggestions" style="display:none;"></div>
+            </div>
+
+            <!-- ЛОКАЦИЯ -->
+            <div class="game-location">
+                <div class="location-header">
+                    <span class="location-name" id="roomIcon">🛋️ <span id="roomNameDisplay2">Loading...</span></span>
+                    <span class="location-players" id="playerCount">👥 0</span>
+                </div>
+                <div class="location-image" id="locationImage">
+                    <div class="location-placeholder">
+                        <span class="location-icon">🌊</span>
+                        <div class="location-label">Loading...</div>
+                    </div>
+                </div>
+                <div class="location-actions" id="roomActions">
+                    <span style="color:var(--color-text-dim);font-size:0.6rem;">Loading...</span>
+                </div>
+                <div class="location-players-list" id="playerList">
+                    <div class="empty-players">👤 No one here</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- НИЖНЯЯ ПАНЕЛЬ: СТАТЫ + ДЕЙСТВИЯ -->
+        <!-- ========================================== -->
+        <div class="game-bottom">
+            <!-- СТАТЫ -->
+            <div class="game-stats" id="gameStats">
+                <!-- Загружается динамически -->
+            </div>
+
+            <!-- ДЕЙСТВИЯ -->
+            <div class="game-actions">
+                <button class="action-btn" onclick="showSettings()" title="Settings">
+                    <span class="action-icon">⚙️</span>
+                    <span class="action-label">Settings</span>
+                </button>
+                <button class="action-btn" onclick="showFoodMenu()" title="Food">
+                    <span class="action-icon">🍽️</span>
+                    <span class="action-label">Eat</span>
+                </button>
+                <button class="action-btn" onclick="startSleep()" title="Sleep">
+                    <span class="action-icon">💤</span>
+                    <span class="action-label">Sleep</span>
+                </button>
+                <button class="action-btn" onclick="washUp()" title="Wash">
+                    <span class="action-icon">🧼</span>
+                    <span class="action-label">Wash</span>
+                </button>
+                <button class="action-btn" onclick="logoutGame()" title="Logout">
+                    <span class="action-icon">🚪</span>
+                    <span class="action-label">Exit</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- МОДАЛЬНЫЕ ОКНА -->
+    <!-- ========================================== -->
+
+    <!-- КАРТОЧКА ИГРОКА -->
+    <div class="modal-overlay" id="playerCardModal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">👤 Player Profile</span>
+                <button class="modal-close" onclick="closePlayerCard()">✕</button>
+            </div>
+            <div class="modal-body" id="playerCardBody">
+                <div style="text-align:center;padding:20px;color:var(--color-text-dim);">⏳ Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ИНФО КОМНАТЫ -->
+    <div class="modal-overlay" id="roomInfoModal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">🏠 Room Information</span>
+                <button class="modal-close" onclick="closeRoomInfo()">✕</button>
+            </div>
+            <div class="modal-body room-info-body" id="roomInfoBody">
+                <div style="text-align:center;padding:20px;color:var(--color-text-dim);">⏳ Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- НАСТРОЙКИ -->
+    <div class="modal-overlay" id="settingsModal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">⚙️ Settings</span>
+                <button class="modal-close" onclick="closeSettings()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <span class="setting-label">🎮 RPG Mode</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="rpgToggle" onchange="toggleRPG()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="setting-hint">Enable hunger, thirst, sleep and hygiene stats</span>
+                </div>
+                <div class="setting-item">
+                    <span class="setting-label">👔 Outfit URL</span>
+                    <input type="text" id="outfitInput" class="settings-input" placeholder="https://example.com/outfit.png" style="width:100%;padding:6px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.06);border-radius:4px;color:#e8e8e8;font-size:0.7rem;margin-top:4px;">
+                    <span class="setting-hint">Link to your character's outfit image (shown in player card)</span>
+                    <div style="display:flex;gap:6px;margin-top:4px;">
+                        <button onclick="saveOutfit()" style="padding:4px 14px;background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.2);border-radius:4px;color:#d4af37;cursor:pointer;font-size:0.65rem;">💾 Save</button>
+                        <button onclick="removeOutfit()" style="padding:4px 14px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.15);border-radius:4px;color:#ef4444;cursor:pointer;font-size:0.65rem;">🗑️ Remove</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МЕНЮ ЕДЫ -->
+    <div class="modal-overlay" id="foodMenuModal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">🍽️ Food Menu</span>
+                <button class="modal-close" onclick="closeFoodMenu()">✕</button>
+            </div>
+            <div class="modal-body" id="foodMenuBody">
+                <!-- Загружается динамически -->
+            </div>
+        </div>
+    </div>
+
+    <!-- СОН -->
+    <div class="sleep-overlay" id="sleepOverlay" style="display:none;">
+        <div class="sleep-content">
+            <div>
+                <span class="sleep-zzz">Z</span>
+                <span class="sleep-zzz">Z</span>
+                <span class="sleep-zzz">Z</span>
+            </div>
+            <div class="sleep-progress">
+                <div class="sleep-bar" id="sleepBar" style="width:0%;"></div>
+            </div>
+            <div class="sleep-hint">Click anywhere to wake up</div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- СКРИПТЫ -->
+    <!-- ========================================== -->
+    <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+/* ============================================
+   ADMIN PANEL
+   ============================================ */
+
+.admin-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.admin-title {
+    font-family: var(--font-primary);
+    font-size: 2.5rem;
+    color: var(--color-primary);
+    text-align: center;
+    letter-spacing: 4px;
+    margin-bottom: 30px;
+}
+
+/* TABS */
+.admin-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.05);
+}
+
+.admin-tab {
+    padding: 10px 24px;
+    background: transparent;
+    border: none;
+    color: var(--color-text-dim);
+    font-family: var(--font-primary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-bottom: 2px solid transparent;
+}
+
+.admin-tab:hover {
+    color: var(--color-text);
+}
+
+.admin-tab.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+.admin-tab-content {
+    display: none;
+}
+
+.admin-tab-content.active {
+    display: block;
+}
+
+/* CARDS */
+.admin-card {
+    background: rgba(10, 10, 10, 0.6);
+    border: 1px solid rgba(212, 175, 55, 0.08);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+}
+
+.admin-card h2 {
+    font-family: var(--font-primary);
+    font-size: 1.2rem;
+    color: var(--color-text);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+}
+
+/* FORMS */
+.admin-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-card form input,
+.admin-card form textarea,
+.admin-card form select {
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(212, 175, 55, 0.08);
+    border-radius: 6px;
+    color: var(--color-text);
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+}
+
+.admin-card form input:focus,
+.admin-card form textarea:focus,
+.admin-card form select:focus {
+    border-color: var(--color-primary);
+    outline: none;
+}
+
+.admin-card form .form-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.admin-card form .form-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--color-text-dim);
+    cursor: pointer;
+}
+
+.admin-card form button {
+    padding: 12px;
+    background: var(--gradient-btn-primary);
+    border: none;
+    border-radius: 6px;
+    color: var(--color-text-dark);
+    font-family: var(--font-primary);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.admin-card form button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-gold-hover);
+}
+
+.image-preview {
+    margin-top: 6px;
+}
+
+.image-preview img {
+    max-width: 150px;
+    max-height: 100px;
+    border-radius: 4px;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    object-fit: cover;
+}
+
+/* LISTS */
+.room-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.room-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(212, 175, 55, 0.05);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.room-item:hover {
+    border-color: rgba(212, 175, 55, 0.15);
+}
+
+.room-item-info {
+    flex: 1;
+}
+
+.room-item-name {
+    font-family: var(--font-secondary);
+    font-size: 0.95rem;
+    color: var(--color-text);
+}
+
+.room-item-meta {
+    font-size: 0.65rem;
+    color: var(--color-text-dim);
+    font-family: var(--font-ui);
+}
+
+.room-item-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.room-item-actions button {
+    padding: 4px 10px;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-text-dim);
+    cursor: pointer;
+    font-size: 0.7rem;
+    transition: all 0.3s ease;
+}
+
+.room-item-actions .delete-btn:hover {
+    border-color: #EF5350;
+    color: #EF5350;
+}
+
+.result-message {
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.result-message.success {
+    background: rgba(46, 125, 50, 0.1);
+    border: 1px solid rgba(46, 125, 50, 0.2);
+    color: #4CAF50;
+}
+
+.result-message.error {
+    background: rgba(244, 67, 54, 0.1);
+    border: 1px solid rgba(244, 67, 54, 0.2);
+    color: #EF5350;
+}
+
+.loading, .empty-state {
+    text-align: center;
+    padding: 20px;
+    color: var(--color-text-dim);
+    font-family: var(--font-ui);
+}
+
+/* SERVICE BADGES */
+.service-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 0.55rem;
+    border-radius: 4px;
+    font-family: var(--font-ui);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--color-text-dim);
+    margin-right: 4px;
+}
+
+.service-badge.food { border-color: rgba(74, 222, 128, 0.2); color: #4ade80; }
+.service-badge.sleep { border-color: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+.service-badge.hygiene { border-color: rgba(52, 152, 219, 0.2); color: #3498db; }
+
+.badge.cabin {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 0.55rem;
+    border-radius: 4px;
+    background: rgba(212, 175, 55, 0.1);
+    color: var(--color-primary);
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    margin-left: 4px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .admin-container {
+        padding: 15px;
+    }
+    
+    .admin-card form .form-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .room-item {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+        gap: 6px;
+    }
+    
+    .room-item-actions {
+        justify-content: center;
+    }
+}
+
+/* ============================================
+   EVENT LIST
+   ============================================ */
+
+.event-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(212, 175, 55, 0.05);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    margin-bottom: 6px;
+}
+
+.event-item:hover {
+    border-color: rgba(212, 175, 55, 0.15);
+}
+
+.event-item-info {
+    flex: 1;
+}
+
+.event-item-title {
+    font-family: var(--font-secondary);
+    font-size: 1rem;
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.event-item-meta {
+    font-size: 0.65rem;
+    color: var(--color-text-dim);
+    font-family: var(--font-ui);
+    margin: 2px 0;
+}
+
+.event-item-desc {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-secondary);
+    margin-top: 4px;
+}
+
+.event-item-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.event-item-actions button {
+    padding: 4px 10px;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--color-text-dim);
+    cursor: pointer;
+    font-size: 0.7rem;
+    transition: all 0.3s ease;
+}
+
+.event-item-actions .toggle-btn:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.event-item-actions .delete-btn:hover {
+    border-color: #EF5350;
+    color: #EF5350;
+}
+
+@media (max-width: 768px) {
+    .event-item {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .event-item-actions {
+        justify-content: flex-end;
+        width: 100%;
+    }
+}

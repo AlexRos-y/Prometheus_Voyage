@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — Prometheus Voyage</title>
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/register.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="floating-particles">
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+    </div>
+
+    <div class="container register-container">
+        <a href="../index.html" class="back-btn">← Back</a>
+        
+        <header class="register-header">
+            <h2><span class="gold">✦</span> REGISTER <span class="gold">✦</span></h2>
+            <p>Fill in the form to become a passenger of M.V. Prometheus</p>
+            <div class="divider" style="margin: 20px 0 15px;">
+                <span class="divider-line"></span>
+                <span class="divider-diamond">◆</span>
+                <span class="divider-line"></span>
+            </div>
+        </header>
+
+        <form id="registerForm" class="register-form" enctype="multipart/form-data">
+            <!-- Avatar Upload -->
+            <div class="form-group avatar-group">
+                <label>Avatar</label>
+                <div class="avatar-upload">
+                    <div class="avatar-preview" id="avatarPreview">
+                        <span class="avatar-placeholder">📷</span>
+                    </div>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="avatarInput" accept="image/*" onchange="openCropper(this)">
+                        <div class="file-input-label">
+                            <span class="icon">🖼</span> Upload photo
+                        </div>
+                    </div>
+                </div>
+                <small class="password-hint">Recommended: square image (200×200 pixels) — you can crop it</small>
+            </div>
+
+            <!-- Title — свободный ввод -->
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Captain, Sir, Dr., Mr.">
+            </div>
+
+            <!-- Name — ВАЖНО: name="first_name" и name="last_name" -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName">First Name <span class="required">*</span></label>
+                    <input type="text" id="firstName" name="first_name" class="form-control" placeholder="e.g. John" required>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name <span class="required">*</span></label>
+                    <input type="text" id="lastName" name="last_name" class="form-control" placeholder="e.g. Smith" required>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label for="email">Email <span class="required">*</span></label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="john.smith@example.com" required>
+            </div>
+
+            <!-- Password -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password <span class="required">*</span></label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Minimum 8 characters" required>
+                </div>
+                <div class="form-group">
+                    <label for="passwordConfirm">Confirm <span class="required">*</span></label>
+                    <input type="password" id="passwordConfirm" name="passwordConfirm" class="form-control" required>
+                </div>
+            </div>
+
+            <!-- Birth Date & Class — ВАЖНО: name="birth_date" -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="birthDate">Date of Birth <span class="required">*</span></label>
+                    <input type="date" id="birthDate" name="birth_date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="class">Class <span class="required">*</span></label>
+                    <select id="class" name="class_type" class="form-control" required>
+                        <option value="">Select class</option>
+                        <option value="1">First Class</option>
+                        <option value="2">Tourist Class</option>
+                        <option value="3">Third Class</option>
+                        <option value="crew">Crew</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Cabin Selection — ВАЖНО: name="cabin_id" -->
+            <div class="form-group" id="cabinGroup" style="display:none;">
+                <label for="cabin">Select Cabin <span class="required">*</span></label>
+                <select id="cabin" name="cabin_id" class="form-control">
+                    <option value="">Select a cabin...</option>
+                </select>
+                <div id="cabinInfo" class="cabin-info" style="display:none;">
+                    <small class="password-hint" id="cabinInfoText"></small>
+                </div>
+                <div id="cabinOwnerInput" style="display:none;margin-top:8px;">
+                    <label for="cabinOwnerEmail">Owner Email <span class="required">*</span></label>
+                    <input type="email" id="cabinOwnerEmail" class="form-control" placeholder="Enter cabin owner's email">
+                    <small class="password-hint">Enter the email of the passenger who booked this cabin</small>
+                </div>
+            </div>
+
+            <!-- Bio -->
+            <div class="form-group">
+                <label for="bio">Biography</label>
+                <textarea id="bio" name="bio" class="form-control" rows="4" placeholder="Tell us about your character..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <span class="icon">🚢</span> REGISTER
+            </button>
+        </form>
+
+        <div id="successMessage" class="success-message" style="display: none;">
+            <span class="icon">✅</span>
+            <h3>Registration successful!</h3>
+            <p>You are now registered as a passenger of M.V. Prometheus.</p>
+            <a href="../index.html" class="gold-btn">Back to menu</a>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+    </div>
+
+    <!-- CROPPER MODAL -->
+    <div id="cropperModal" class="modal-overlay" style="display:none;z-index:10000;">
+        <div class="modal-content modal-cropper">
+            <div class="modal-header">
+                <span class="modal-title">✂️ Crop Avatar</span>
+                <button class="modal-close" onclick="closeCropper()">✕</button>
+            </div>
+            <div class="modal-body cropper-body">
+                <div class="cropper-container" id="cropperContainer">
+                    <img id="cropperImage" src="" alt="Crop">
+                </div>
+                <div class="cropper-actions">
+                    <button onclick="rotateCropper(-90)" class="gold-btn" style="padding:6px 14px;font-size:0.7rem;">↺ Rotate</button>
+                    <button onclick="rotateCropper(90)" class="gold-btn" style="padding:6px 14px;font-size:0.7rem;">↻ Rotate</button>
+                    <button onclick="resetCropper()" class="gold-btn" style="padding:6px 14px;font-size:0.7rem;">⟲ Reset</button>
+                    <button onclick="cropAndConfirm()" class="gold-btn" style="padding:6px 20px;font-size:0.8rem;background:linear-gradient(135deg,#4ade80,#22c55e);color:#1a1a2e;">✅ Crop & Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/register.js"></script>
+</body>
+</html>

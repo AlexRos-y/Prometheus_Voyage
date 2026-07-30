@@ -1,0 +1,309 @@
+/* ============================================
+   AJAX VOYAGE - БАЗОВЫЕ СТИЛИ
+   ============================================ */
+
+@import url('variables.css');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ===== СБРОС ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-ui);
+    background: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ===== ФОНОВЫЙ УЗОР ===== */
+.bg-pattern {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+        repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(212, 175, 55, 0.015) 30px, rgba(212, 175, 55, 0.015) 31px),
+        repeating-linear-gradient(-45deg, transparent, transparent 30px, rgba(212, 175, 55, 0.015) 30px, rgba(212, 175, 55, 0.015) 31px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ===== ПАРТИКЛЫ ===== */
+.floating-particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--color-primary);
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 6px var(--color-gold-glow);
+    animation: particleFloat 20s infinite linear;
+    opacity: 0;
+}
+
+@keyframes particleFloat {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    10% { opacity: 0.6; transform: translateY(80vh) scale(1); }
+    90% { opacity: 0.6; transform: translateY(10vh) scale(1); }
+    100% { opacity: 0; transform: translateY(-10vh) scale(0); }
+}
+
+/* ===== КОНТЕЙНЕР ===== */
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-lg);
+}
+
+/* ===== КНОПКИ ===== */
+.gold-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: var(--color-text-dark);
+    font-family: var(--font-primary);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    box-shadow: var(--shadow-gold);
+    position: relative;
+    overflow: hidden;
+}
+
+.gold-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+    border-radius: var(--radius-sm);
+}
+
+.gold-btn:hover {
+    transform: translateY(-2px) scale(1.01);
+    box-shadow: var(--shadow-gold-hover);
+}
+
+.gold-btn:hover::before {
+    opacity: 1;
+}
+
+.gold-btn > * {
+    position: relative;
+    z-index: 1;
+}
+
+.gold-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.gold-btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(0.6);
+}
+
+.gold-btn.disabled:hover {
+    transform: none;
+    box-shadow: var(--shadow-sm);
+}
+
+.gold-btn .icon {
+    font-size: 1.2rem;
+}
+
+.gold-btn .coming-soon {
+    display: block;
+    font-size: 0.55rem;
+    font-weight: 400;
+    letter-spacing: 2px;
+    opacity: 0.6;
+    margin-top: 2px;
+}
+
+/* ===== КНОПКА НАЗАД ===== */
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--color-primary);
+    text-decoration: none;
+    font-family: var(--font-primary);
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    padding: 10px 24px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-normal);
+    background: rgba(10, 10, 10, 0.4);
+    margin-bottom: var(--space-xxl);
+}
+
+.back-btn:hover {
+    background: var(--color-primary);
+    color: var(--color-text-dark);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-gold);
+}
+
+/* ===== РАЗДЕЛИТЕЛЬ ===== */
+.divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    margin: var(--space-xxl) 0;
+}
+
+.divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--color-primary), transparent);
+    position: relative;
+}
+
+.divider-line::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    background: var(--color-primary);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-gold);
+}
+
+.divider-diamond {
+    color: var(--color-primary);
+    font-size: 1.2rem;
+    text-shadow: var(--shadow-gold);
+}
+
+/* ===== ФУТЕР ===== */
+.footer {
+    text-align: center;
+    padding: var(--space-xxl) 0 var(--space-lg);
+    border-top: 1px solid rgba(212, 175, 55, 0.05);
+}
+
+.footer p {
+    color: var(--color-text-dim);
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+}
+
+.footer .version {
+    font-size: 0.65rem;
+    opacity: 0.3;
+    letter-spacing: 3px;
+    margin-top: var(--space-xs);
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, var(--color-primary), var(--color-primary-dark));
+    border-radius: var(--radius-sm);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary-light);
+}
+
+/* ===== АНИМАЦИИ ===== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalSlide {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes glowPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+}
+
+.animate-fade {
+    animation: fadeIn var(--transition-normal) ease forwards;
+    opacity: 0;
+}
+
+/* ============================================
+   АНИМАЦИЯ ОРБИТЫ
+   ============================================ */
+
+@keyframes orbitPulse {
+    0%, 100% {
+        opacity: 0.15;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.3;
+        transform: scale(1.05);
+    }
+}
+
+/* Траектория орбиты (невидимая линия) */
+.orbit-ellipse::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(212, 175, 55, 0.06);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: orbitPulse 4s ease-in-out infinite;
+}
+
+.logo-container:hover .orbit-ellipse::before {
+    border-color: rgba(212, 175, 55, 0.15);
+    opacity: 1;
+}
