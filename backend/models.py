@@ -87,6 +87,10 @@ class UserStat(Base):
     mood = Column(Integer, default=100)
     updated_at = Column(TIMESTAMP, server_default=func.now(), onupdate=func.now())
 
+# ============================================
+# ИВЕНТЫ
+# ============================================
+
 class Event(Base):
     __tablename__ = "events"
     

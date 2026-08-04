@@ -1,84 +1,96 @@
-/* ============================================
-   AJAX VOYAGE - ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
-   ============================================ */
+/* ==========================================================
+   PROMETHEUS VOYAGE — ВИНТАЖНАЯ ЭСТЕТИКА
+   Стиль: Ocean Voyage / ар-деко / 1920-е
+   ========================================================== */
 
 :root {
-    /* ===== ЦВЕТА ===== */
-    --color-primary: #d4af37;
-    --color-primary-light: #f5e6a3;
-    --color-primary-dark: #8b6914;
-    --color-secondary: #c9a03d;
-    --color-accent: #e8c45a;
-    --color-gold-glow: rgba(212, 175, 55, 0.3);
+    /* ==========================================
+       ОСНОВНЫЕ ЦВЕТА (палитра Ocean Voyage)
+       ========================================== */
     
-    /* ===== ФОН ===== */
-    --color-bg: #050505;
-    --color-bg-card: rgba(5, 5, 5, 0.75);
-    --color-bg-modal: rgba(5, 5, 5, 0.95);
-    --color-bg-input: rgba(255, 255, 255, 0.04);
+    /* Бордовые тона */
+    --burgundy: #4a1a22;
+    --burgundy-deep: #2d0e14;
+    --burgundy-light: #6b2530;
+    --burgundy-pale: #8a4a55;
+    --wine: #3a141b;
     
-    /* ===== ТЕКСТ ===== */
-    --color-text: #e8e8e8;
-    --color-text-muted: rgba(232, 232, 232, 0.6);
-    --color-text-dim: rgba(232, 232, 232, 0.35);
-    --color-text-dark: #1a1a2e;
+    /* Золотые тона */
+    --gold: #d4a24c;
+    --gold-bright: #e8c06e;
+    --gold-deep: #a07828;
+    --gold-pale: #e8d5a0;
+    --gold-glow: rgba(212, 162, 76, 0.15);
     
-    /* ===== ШРИФТЫ ===== */
-    --font-primary: 'Cinzel', 'Playfair Display', serif;
-    --font-secondary: 'Playfair Display', Georgia, serif;
-    --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    /* Кремовые / бумажные тона */
+    --cream: #f2e3c4;
+    --cream-light: #f8ecd0;
+    --cream-pale: #fdf6e8;
+    --cream-dark: #e8d4b0;
+    --paper: #f5efe3;
+    --panel: #fbf6ec;
     
-    /* ===== ТЕНИ ===== */
-    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.5);
-    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.7);
-    --shadow-gold: 0 4px 24px rgba(212, 175, 55, 0.25);
-    --shadow-gold-hover: 0 8px 40px rgba(212, 175, 55, 0.45);
+    /* Тёмные тона */
+    --ink: #1a0a0c;
+    --ink-soft: #3a2520;
+    --ink-dim: #6b4f3a;
+    --ink-pale: #b09a88;
     
-    /* ===== СКРУГЛЕНИЯ ===== */
-    --radius-sm: 6px;
-    --radius-md: 12px;
-    --radius-lg: 20px;
-    --radius-full: 50%;
+    /* Линии и разделители */
+    --line: #ddc9ae;
+    --line-light: #ede0cc;
+    --line-gold: #c4a06a;
     
-    /* ===== ОТСТУПЫ ===== */
-    --space-xs: 4px;
-    --space-sm: 8px;
-    --space-md: 14px;
-    --space-lg: 22px;
-    --space-xl: 32px;
-    --space-xxl: 48px;
+    /* Акценты */
+    --teal: #4aa39a;
+    --teal-deep: #2f776f;
+    --rust: #e06748;
+    --rust-deep: #b54a30;
     
-    /* ===== АНИМАЦИИ ===== */
-    --transition-fast: 0.2s ease;
-    --transition-normal: 0.35s ease;
-    --transition-slow: 0.55s ease;
+    /* ==========================================
+       СЕМАНТИЧЕСКИЕ ПЕРЕМЕННЫЕ
+       ========================================== */
     
-    /* ===== БРЕЙКПОИНТЫ ===== */
-    --breakpoint-mobile: 640px;
-    --breakpoint-tablet: 768px;
-    --breakpoint-desktop: 1024px;
-}
-
-/* ========================================== */
-
-/* СВЕТЛАЯ ТЕМА */
-.light-theme {
-    --color-bg: #f5f5f7;
-    --color-bg-card: rgba(255, 255, 255, 0.75);
-    --color-bg-modal: rgba(255, 255, 255, 0.98);
-    --color-bg-input: rgba(0, 0, 0, 0.04);
-    --color-text: #1a1a2e;
-    --color-text-muted: rgba(26, 26, 46, 0.6);
-    --color-text-dim: rgba(26, 26, 46, 0.35);
-}
-
-/* ========================================== */
-
-/* ОТКЛЮЧЕНИЕ АНИМАЦИЙ */
-body.animations-disabled .particle,
-body.animations-disabled .passenger-card-glow,
-body.animations-disabled .modal-content {
-    animation: none !important;
+    /* Фоны */
+    --bg-body: #1a1614;
+    --bg-panel: var(--cream-light);
+    --bg-dark: var(--burgundy-deep);
+    --bg-card: var(--cream-pale);
+    --bg-input: rgba(26, 10, 12, 0.03);
+    
+    /* Текст */
+    --text-primary: var(--ink);
+    --text-secondary: var(--burgundy);
+    --text-dim: var(--ink-dim);
+    --text-pale: var(--ink-pale);
+    --text-gold: var(--gold);
+    --text-light: var(--cream-pale);
+    
+    /* Границы */
+    --border-primary: var(--line);
+    --border-gold: var(--gold-deep);
+    --border-light: var(--line-light);
+    --border-card: rgba(74, 26, 34, 0.08);
+    
+    /* Тени */
+    --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
+    --shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.06);
+    --shadow-deep: 0 8px 40px rgba(0, 0, 0, 0.12);
+    
+    /* ==========================================
+       ШРИФТЫ
+       ========================================== */
+    --font-heading: 'Playfair Display', 'Georgia', 'Times New Roman', serif;
+    --font-body: 'Courier Prime', 'Courier New', monospace;
+    --font-ui: 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif;
+    --font-mono: 'Courier New', monospace;
+    
+    /* ==========================================
+       РАЗМЕРЫ
+       ========================================== */
+    --radius-sm: 3px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    
+    --transition: 0.25s ease;
 }

@@ -114,7 +114,12 @@ document.addEventListener('DOMContentLoaded', function() {
     updateClock();
     setInterval(updateClock, 1000);
     
-    startStatsUpdate();
+    loadActiveEvents();
+    startEventUpdates();
+    var roomInfoBtn = document.getElementById('roomInfoBtn');
+    if (roomInfoBtn) {
+        roomInfoBtn.addEventListener('click', showRoomDescription);
+    }
     
     // ============================================
     // ИНИЦИАЛИЗАЦИЯ ЧАТА — ПРОВЕРЯЕМ СУЩЕСТВОВАНИЕ ЭЛЕМЕНТОВ
@@ -187,6 +192,7 @@ function loadGameState() {
         if (toggle) toggle.checked = true;
     }
     updateStatsDisplay();
+    updateRpgButtons(); // Добавляем обновление кнопок
 }
 
 function saveGameState() {
@@ -276,6 +282,19 @@ function toggleRPG() {
     saveGameState();
     updateStatsDisplay();
     updateRoomActions();
+    updateRpgButtons(); // Добавляем обновление кнопок
+}
+
+// Добавьте эту функцию в game.js
+function updateRpgButtons() {
+    var rpgButtons = document.querySelectorAll('.rpg-action');
+    rpgButtons.forEach(function(btn) {
+        if (rpgMode) {
+            btn.classList.remove('hidden');
+        } else {
+            btn.classList.add('hidden');
+        }
+    });
 }
 
 // ============================================
@@ -506,6 +525,16 @@ function updateUI() {
     var nameEl = document.getElementById('roomNameDisplay');
     if (nameEl) nameEl.textContent = currentRoomName || 'Loading...';
     
+    var iconEl = document.getElementById('roomIcon');
+    if (iconEl) {
+        var room = allRooms.find(function(r) { return r.id === currentRoomId; });
+        if (room && room.is_cabin) {
+            iconEl.textContent = '🛏️';
+        } else {
+            iconEl.textContent = '🛋️';
+        }
+    }
+    
     if (currentRoomId) {
         loadRoomDescription(currentRoomId);
         loadRoomImageForCurrent();
@@ -581,7 +610,7 @@ function showRoomDescription() {
     var body = document.getElementById('roomInfoBody');
     if (!modal || !body) return;
     
-    body.innerHTML = '<div style="text-align:center;padding:20px;color:var(--color-text-dim);">⏳ Loading...</div>';
+    body.innerHTML = '<div style="text-align:center;padding:20px;color:var(--ink-pale);">⏳ Loading...</div>';
     modal.style.display = 'flex';
     
     fetch(API_URL + '/rooms/' + currentRoomId)
@@ -609,7 +638,7 @@ function showRoomDescription() {
         })
         .catch(function(error) {
             console.error('Error loading room info:', error);
-            body.innerHTML = '<div style="text-align:center;padding:20px;color:#EF5350;">❌ Failed to load room information</div>';
+            body.innerHTML = '<div style="text-align:center;padding:20px;color:#b54a30;">❌ Failed to load room information</div>';
         });
 }
 
@@ -635,6 +664,7 @@ function updateClock() {
     var monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     var dateStr = mskDay + ' ' + monthNames[mskMonth - 1] + ' ' + mskYear;
     
+    // Обновляем время и дату в газете
     var timeEl = document.getElementById('gameTime');
     var dateEl = document.getElementById('gameDate');
     if (timeEl) timeEl.textContent = '🕐 ' + timeStr + ' MSK';
@@ -1352,27 +1382,157 @@ function removeOutfit() {
     });
 }
 
+// ============================================
+// ИВЕНТЫ В ИГРЕ — СУДОВАЯ ГАЗЕТА
+// ============================================
+
+var currentEvent = null;
+var eventUpdateInterval = null;
+var isTyping = false;
+var typewriterTimer = null;
+var charSpeedMin = 45;
+var charSpeedMax = 75;
+
+// ============================================
+// ЗАГРУЗКА АКТИВНЫХ ИВЕНТОВ
+// ============================================
+
 function loadActiveEvents() {
+    var newsContent = document.getElementById('newsContent');
+    if (!newsContent) {
+        console.warn('⚠️ newsContent not found');
+        return;
+    }
+    
     fetch(API_URL + '/events/active')
-        .then(function(response) { return response.json(); })
+        .then(function(response) { 
+            if (!response.ok) throw new Error('Failed to fetch events');
+            return response.json(); 
+        })
         .then(function(events) {
+            console.log('📰 Events loaded:', events);
+            
+            // Сначала показываем шапку газеты
+            var headerHtml = 
+                '<div class="news-header">' +
+                    '<div class="news-title"><span class="gold">✦</span> PROMETHEUS <span class="gold">✦</span></div>' +
+                    '<div class="news-subtitle">The Official Daily Journal of the M.V. Prometheus</div>' +
+                    '<div class="news-meta">' +
+                        '<span class="edition">✦ CHRISTMAS CRUISE 1927 ✦</span>' +
+                        '<span class="date" id="newsDate">-- ------ ----</span>' +
+                        '<span class="time" id="newsTime">🕐 --:-- MSK</span>' +
+                    '</div>' +
+                '</div>';
+            
+            // Обновляем время в шапке
+            var now = new Date();
+            var hours = String(now.getHours()).padStart(2, '0');
+            var minutes = String(now.getMinutes()).padStart(2, '0');
+            var day = now.getDate();
+            var month = ['January', 'February', 'March', 'April', 'May', 'June', 
+                           'July', 'August', 'September', 'October', 'November', 'December'][now.getMonth()];
+            var year = now.getFullYear();
+            
+            var dateStr = day + ' ' + month + ' ' + year;
+            var timeStr = '🕐 ' + hours + ':' + minutes + ' MSK';
+            
+            // Сохраняем шапку и добавляем контент
+            var contentHtml = headerHtml;
+            
             if (events && events.length > 0) {
                 var event = events[0];
-                displayEvent(event);
+                contentHtml += displayEventContent(event);
             } else {
-                showDefaultNews();
+                contentHtml += getDefaultNewsContent();
+            }
+            
+            newsContent.innerHTML = contentHtml;
+            
+            // Обновляем дату и время в шапке
+            var dateEl = document.getElementById('newsDate');
+            var timeEl = document.getElementById('newsTime');
+            if (dateEl) dateEl.textContent = dateStr;
+            if (timeEl) timeEl.textContent = timeStr;
+            
+            // Если есть ивент — запускаем печатную машинку
+            if (events && events.length > 0) {
+                var event = events[0];
+                startTypewriter(event.description);
             }
         })
         .catch(function(error) {
             console.error('Error loading events:', error);
-            showDefaultNews();
+            showDefaultNews(newsContent);
         });
 }
 
-function displayEvent(event) {
-    var newsContent = document.querySelector('.news-content');
-    if (!newsContent) return;
+function displayEventContent(event) {
+    var startTime = new Date(event.start_time);
+    var timeStr = startTime.toLocaleString('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
     
+    return '<div class="news-event">' +
+        '<div class="news-event-header">' +
+            '<span class="news-event-title">📰 ' + event.title + '</span>' +
+            '<span class="news-event-time">🕐 ' + timeStr + '</span>' +
+        '</div>' +
+        '<div class="news-event-weather">' +
+            (event.weather ? '☁️ ' + event.weather : '') +
+            (event.temperature ? ' • 🌡️ ' + event.temperature + '°C' : '') +
+        '</div>' +
+        '<div class="news-event-description" id="eventDescription">' +
+            '<span class="typewriter-cursor">|</span>' +
+        '</div>' +
+    '</div>';
+}
+
+function getDefaultNewsContent() {
+    return '<div class="news-item"><span class="news-bullet">✦</span><span class="news-text">Calm sea, excellent visibility</span></div>' +
+        '<div class="news-item"><span class="news-bullet">✦</span><span class="news-text">Temperature: +22°C</span></div>' +
+        '<div class="news-item"><span class="news-bullet">✦</span><span class="news-text">Ship is on schedule</span></div>' +
+        '<div class="news-item"><span class="news-bullet">✦</span><span class="news-text">Course: New York → Havana</span></div>';
+}
+
+function showDefaultNews(newsContent) {
+    var headerHtml = 
+        '<div class="news-header">' +
+            '<div class="news-title"><span class="gold">✦</span> PROMETHEUS <span class="gold">✦</span></div>' +
+            '<div class="news-subtitle">The Official Daily Journal of the M.V. Prometheus</div>' +
+            '<div class="news-meta">' +
+                '<span class="edition">✦ CHRISTMAS CRUISE 1927 ✦</span>' +
+                '<span class="date" id="newsDate">-- ------ ----</span>' +
+                '<span class="time" id="newsTime">🕐 --:-- MSK</span>' +
+            '</div>' +
+        '</div>';
+    
+    var now = new Date();
+    var hours = String(now.getHours()).padStart(2, '0');
+    var minutes = String(now.getMinutes()).padStart(2, '0');
+    var day = now.getDate();
+    var month = ['January', 'February', 'March', 'April', 'May', 'June', 
+                   'July', 'August', 'September', 'October', 'November', 'December'][now.getMonth()];
+    var year = now.getFullYear();
+    
+    var dateStr = day + ' ' + month + ' ' + year;
+    var timeStr = '🕐 ' + hours + ':' + minutes + ' MSK';
+    
+    newsContent.innerHTML = headerHtml + getDefaultNewsContent();
+    
+    var dateEl = document.getElementById('newsDate');
+    var timeEl = document.getElementById('newsTime');
+    if (dateEl) dateEl.textContent = dateStr;
+    if (timeEl) timeEl.textContent = timeStr;
+}
+
+// ============================================
+// ОТОБРАЖЕНИЕ ИВЕНТА
+// ============================================
+
+function displayEvent(event, newsContent) {
     currentEvent = event;
     
     var startTime = new Date(event.start_time);
@@ -1402,63 +1562,79 @@ function displayEvent(event) {
     startTypewriter(event.description);
 }
 
+// ============================================
+// ПЕЧАТНАЯ МАШИНКА (РЕАЛИСТИЧНАЯ)
+// ============================================
+
 function startTypewriter(text) {
     var container = document.getElementById('eventDescription');
     if (!container) return;
     
+    stopTypewriter();
+    
     isTyping = true;
     var index = 0;
-    var speed = 30;
     
     container.innerHTML = '<span class="typewriter-cursor">|</span>';
     
-    function typeCharacter() {
+    function typeNextChar() {
         if (!isTyping) return;
         
         if (index < text.length) {
-            var cursor = container.querySelector('.typewriter-cursor');
-            if (cursor) {
-                cursor.textContent = text.charAt(index) + '|';
-                index++;
-                typewriterTimeout = setTimeout(typeCharacter, speed);
-            }
-        } else {
-            var cursor = container.querySelector('.typewriter-cursor');
-            if (cursor) {
-                cursor.textContent = '';
-            }
-            isTyping = false;
+            var currentHtml = container.innerHTML;
+            currentHtml = currentHtml.replace(/<span class="typewriter-cursor">[|]*<\/span>/, '');
             
-            setTimeout(function() {
-                var cursor = container.querySelector('.typewriter-cursor');
-                if (cursor) {
-                    cursor.remove();
-                }
-            }, 1000);
+            var char = text.charAt(index);
+            var escapedChar = char === '<' ? '&lt;' : 
+                             char === '>' ? '&gt;' : 
+                             char === '&' ? '&amp;' : 
+                             char === ' ' ? '&nbsp;' : char;
+            
+            container.innerHTML = currentHtml + escapedChar + '<span class="typewriter-cursor">|</span>';
+            index++;
+            
+            // Реалистичная скорость печати
+            var delay = charSpeedMin + Math.random() * (charSpeedMax - charSpeedMin);
+            
+            // Случайные "задумчивые" паузы
+            if (Math.random() < 0.05) {
+                delay += 100 + Math.random() * 200;
+            }
+            
+            // Пауза перед знаками препинания
+            if (char === '.' || char === ',' || char === '!' || char === '?') {
+                delay += 80 + Math.random() * 100;
+            }
+            
+            typewriterTimer = setTimeout(typeNextChar, delay);
+        } else {
+            isTyping = false;
+            var finalHtml = container.innerHTML;
+            finalHtml = finalHtml.replace(/<span class="typewriter-cursor">[|]*<\/span>/, '');
+            container.innerHTML = finalHtml;
         }
     }
     
-    var style = document.createElement('style');
-    style.textContent = 
-        '@keyframes blink {' +
-            '0%, 100% { opacity: 1; }' +
-            '50% { opacity: 0; }' +
-        '}' +
-        '.typewriter-cursor {' +
-            'display: inline-block;' +
-            'animation: blink 0.7s step-end infinite;' +
-            'color: var(--color-primary);' +
-            'font-weight: 300;' +
-        '}';
-    document.head.appendChild(style);
-    
-    typeCharacter();
+    typewriterTimer = setTimeout(typeNextChar, 300);
 }
 
-function showDefaultNews() {
-    var newsContent = document.querySelector('.news-content');
-    if (!newsContent) return;
-    
+// ============================================
+// ОСТАНОВКА ПЕЧАТИ
+// ============================================
+
+function stopTypewriter() {
+    if (typewriterTimer) {
+        clearTimeout(typewriterTimer);
+        typewriterTimer = null;
+    }
+    isTyping = false;
+}
+
+// ============================================
+// СТАНДАРТНЫЕ НОВОСТИ
+// ============================================
+
+function showDefaultNews(newsContent) {
     newsContent.innerHTML =
         '<div class="news-item"><span class="news-bullet">✦</span><span class="news-text">Calm sea, excellent visibility</span></div>' +
         '<div class="news-item"><span class="news-bullet">✦</span><span class="news-text">Temperature: +22°C</span></div>' +
@@ -1466,11 +1642,15 @@ function showDefaultNews() {
         '<div class="news-item"><span class="news-bullet">✦</span><span class="news-text">Course: New York → Havana</span></div>';
 }
 
+// ============================================
+// ОБНОВЛЕНИЕ ИВЕНТОВ (ПЕРИОДИЧЕСКАЯ ПРОВЕРКА)
+// ============================================
+
 function startEventUpdates() {
     if (eventUpdateInterval) clearInterval(eventUpdateInterval);
     eventUpdateInterval = setInterval(function() {
         loadActiveEvents();
-    }, 30000);
+    }, 30000); // Проверяем каждые 30 секунд
 }
 
 // ============================================

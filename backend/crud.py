@@ -83,7 +83,7 @@ def assign_user_to_cabin(db: Session, user_id: int, cabin_id: int):
 # ============================================
 
 def get_active_events(db: Session):
-    """Получить все активные ивенты"""
+    """Получить все активные ивенты на текущий момент"""
     from datetime import datetime
     now = datetime.now()
     return db.query(models.Event).filter(

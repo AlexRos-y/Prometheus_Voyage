@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prometheus Voyage — Кат-сцена</title>
+    
+    <style>
+        /* ============================================
+           БАЗОВЫЕ СТИЛИ
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        @font-face {
+            font-family: 'Courier Prime';
+            src: local('Courier New'), local('Courier'), monospace;
+        }
+        
+        body {
+            font-family: 'Courier New', 'Courier Prime', monospace;
+            background: #0a0808;
+            color: #d4c8b0;
+            height: 100vh;
+            overflow: hidden;
+            cursor: none;
+        }
+        
+        /* ============================================
+           КАСТОМНЫЙ КУРСОР (РУКА)
+           ============================================ */
+        .custom-cursor {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            width: 32px;
+            height: 32px;
+            transform: translate(-4px, -4px);
+            transition: opacity 0.2s ease;
+        }
+        
+        .custom-cursor svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+        }
+        
+        .custom-cursor .glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.6; }
+        }
+        
+        /* ============================================
+           КОНТЕЙНЕР КАТ-СЦЕНЫ
+           ============================================ */
+        .cinematic-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #0a0808;
+            overflow: hidden;
+        }
+        
+        /* ============================================
+           ВИНЬЕТКА И ЗЕРНИСТОСТЬ
+           ============================================ */
+        .vignette {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .film-grain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 11;
+            opacity: 0.4;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.5'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            animation: grainMove 0.5s steps(2) infinite;
+        }
+        
+        @keyframes grainMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-5%, -5%); }
+        }
+        
+        /* ============================================
+           ФОН (ПАРОМ + НЕБО)
+           ============================================ */
+        .background-scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(180deg, 
+                    #0a0a12 0%,
+                    #14141e 20%,
+                    #1a1a2e 40%,
+                    #16162a 60%,
+                    #0e0e1a 80%,
+                    #08080c 100%
+                );
+            z-index: 0;
+        }
+        
+        .background-scene::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40%;
+            background: 
+                linear-gradient(180deg, transparent 0%, rgba(10, 20, 30, 0.3) 50%, rgba(5, 10, 15, 0.6) 100%),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0%,
+                    rgba(50, 60, 80, 0.02) 2%,
+                    transparent 4%
+                );
+            pointer-events: none;
+        }
+        
+        /* Волны */
+        .waves {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(20, 40, 60, 0.1) 0%,
+                    rgba(30, 50, 70, 0.05) 25%,
+                    rgba(20, 40, 60, 0.1) 50%,
+                    rgba(30, 50, 70, 0.05) 75%,
+                    rgba(20, 40, 60, 0.1) 100%
+                );
+            background-size: 200% 100%;
+            animation: waveMove 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        @keyframes waveMove {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 0%; }
+        }
+        
+        /* Огни корабля */
+        .ship-lights {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 30%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        .ship-lights .light {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #d4af37;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            animation: lightFlicker 3s ease-in-out infinite;
+        }
+        
+        .ship-lights .light:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .ship-lights .light:nth-child(2) { top: 40%; left: 25%; animation-delay: 0.7s; }
+        .ship-lights .light:nth-child(3) { top: 10%; left: 45%; animation-delay: 1.3s; }
+        .ship-lights .light:nth-child(4) { top: 35%; left: 60%; animation-delay: 0.4s; }
+        .ship-lights .light:nth-child(5) { top: 15%; left: 80%; animation-delay: 1.8s; }
+        .ship-lights .light:nth-child(6) { top: 45%; left: 90%; animation-delay: 0.9s; }
+        
+        @keyframes lightFlicker {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        /* ============================================
+           ИНТЕРФЕЙС КАТ-СЦЕНЫ
+           ============================================ */
+        .cinematic-ui {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 800px;
+            z-index: 20;
+            text-align: center;
+        }
+        
+        /* Диалоговое окно */
+        .dialogue-box {
+            background: rgba(10, 8, 8, 0.92);
+            border: 1px solid rgba(212, 175, 55, 0.12);
+            border-radius: 4px;
+            padding: 24px 30px 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(212, 175, 55, 0.05);
+            position: relative;
+            min-height: 120px;
+        }
+        
+        .dialogue-box::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 20%;
+            right: 20%;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(212, 175, 55, 0.3), transparent);
+        }
+        
+        /* Имя говорящего */
+        .speaker-name {
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            color: #d4af37;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            text-align: left;
+            opacity: 0.6;
+        }
+        
+        /* Текст диалога */
+        .dialogue-text {
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #d4c8b0;
+            text-align: left;
+            min-height: 2.8em;
+            white-space: pre-wrap;
+            letter-spacing: 0.3px;
+        }
+        
+        .dialogue-text .typewriter-cursor {
+            display: inline-block;
+            animation: blink 0.7s step-end infinite;
+            color: #d4af37;
+            font-weight: 300;
+            font-size: 1rem;
+            margin-left: 2px;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        /* Подсказка "Кликните для продолжения" */
+        .continue-hint {
+            font-family: 'Courier New', monospace;
+            font-size: 0.55rem;
+            color: rgba(212, 175, 55, 0.25);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 10px;
+            animation: pulseHint 2s ease-in-out infinite;
+            text-align: center;
+        }
+        
+        @keyframes pulseHint {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.6; }
+        }
+        
+        /* ============================================
+           ВАРИАНТЫ ОТВЕТОВ
+           ============================================ */
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 12px;
+            width: 100%;
+        }
+        
+        .choice-btn {
+            background: rgba(212, 175, 55, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.08);
+            border-radius: 3px;
+            padding: 10px 16px;
+            color: #d4c8b0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            cursor: none;
+            transition: all 0.4s ease;
+            text-align: left;
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .choice-btn::before {
+            content: '▸ ';
+            color: #d4af37;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .choice-btn:hover {
+            background: rgba(212, 175, 55, 0.08);
+            border-color: rgba(212, 175, 55, 0.2);
+            transform: translateX(6px);
+        }
+        
+        .choice-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* ============================================
+           ИНТЕРАКТИВНЫЕ ЭЛЕМЕНТЫ (БИЛЕТ, ПАСПОРТ)
+           ============================================ */
+        .interactive-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+        
+        .interactive-area.active {
+            pointer-events: all;
+        }
+        
+        .drop-zone {
+            position: absolute;
+            bottom: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 120px;
+            border: 2px dashed rgba(212, 175, 55, 0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            font-size: 0.6rem;
+            color: rgba(212, 175, 55, 0.2);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.5s ease;
+            background: rgba(212, 175, 55, 0.02);
+            backdrop-filter: blur(4px);
+        }
+        
+        .drop-zone.highlight {
+            border-color: rgba(212, 175, 55, 0.4);
+            background: rgba(212, 175, 55, 0.05);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.05);
+        }
+        
+        .drop-zone .drop-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .drop-zone .drop-text .icon {
+            font-size: 1.4rem;
+        }
+        
+        .draggable-item {
+            position: absolute;
+            padding: 12px 20px;
+            background: rgba(20, 18, 16, 0.95);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            color: #d4c8b0;
+            cursor: grab;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            transition: all 0.3s ease;
+            z-index: 30;
+            user-select: none;
+            letter-spacing: 1px;
+            backdrop-filter: blur(4px);
+        }
+        
+        .draggable-item:active {
+            cursor: grabbing;
+        }
+        
+        .draggable-item .item-icon {
+            margin-right: 8px;
+        }
+        
+        .draggable-item.dragging {
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+        
+        .draggable-item.placed {
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+        
+        .draggable-item .item-glow {
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+        
+        .draggable-item:hover .item-glow {
+            opacity: 1;
+        }
+        
+        /* Успешная анимация */
+        .success-flash {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 40;
+            animation: none;
+        }
+        
+        .success-flash.show {
+            animation: flashSuccess 1.2s ease forwards;
+        }
+        
+        @keyframes flashSuccess {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            40% { transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+        
+        /* ============================================
+           ПЕРЕХОДЫ (FADE)
+           ============================================ */
+        .fade-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #0a0808;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+        
+        .fade-overlay.active {
+            opacity: 1;
+        }
+        
+        /* ============================================
+           АДАПТИВ
+           ============================================ */
+        @media (max-width: 768px) {
+            .cinematic-ui {
+                bottom: 30px;
+                width: 92%;
+            }
+            
+            .dialogue-box {
+                padding: 16px 18px 14px;
+                min-height: 90px;
+            }
+            
+            .dialogue-text {
+                font-size: 0.8rem;
+                line-height: 1.6;
+            }
+            
+            .choice-btn {
+                font-size: 0.7rem;
+                padding: 8px 12px;
+            }
+            
+            .drop-zone {
+                width: 150px;
+                height: 90px;
+                bottom: 160px;
+            }
+            
+            .draggable-item {
+                padding: 8px 14px;
+                font-size: 0.65rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .dialogue-text {
+                font-size: 0.7rem;
+            }
+            
+            .drop-zone {
+                width: 120px;
+                height: 70px;
+                bottom: 140px;
+            }
+            
+            .drop-zone .drop-text .icon {
+                font-size: 1rem;
+            }
+            
+            .draggable-item {
+                padding: 6px 10px;
+                font-size: 0.55rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- ========================================== -->
+    <!-- КАСТОМНЫЙ КУРСОР (РУКА) -->
+    <!-- ========================================== -->
+    <div class="custom-cursor" id="customCursor">
+        <div class="glow"></div>
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 2L6 28L12 22L18 26L22 22L28 28L22 18L26 14L14 14L6 2Z" 
+                  fill="#d4af37" 
+                  fill-opacity="0.85"
+                  stroke="#1a1a2e" 
+                  stroke-width="1.2"/>
+            <path d="M6 2L14 14L26 14L22 18L28 28L18 26L12 22L6 28L6 2Z" 
+                  fill="#d4af37" 
+                  fill-opacity="0.15"/>
+        </svg>
+    </div>
+    
+    <!-- ========================================== -->
+    <!-- КОНТЕЙНЕР -->
+    <!-- ========================================== -->
+    <div class="cinematic-container" id="cinematicContainer">
+        
+        <!-- Фон -->
+        <div class="background-scene">
+            <div class="ship-lights">
+                <div class="light"></div>
+                <div class="light"></div>
+                <div class="light"></div>
+                <div class="light"></div>
+                <div class="light"></div>
+                <div class="light"></div>
+            </div>
+            <div class="waves"></div>
+        </div>
+        
+        <!-- Зернистость и виньетка -->
+        <div class="film-grain"></div>
+        <div class="vignette"></div>
+        
+        <!-- Интерактивная зона (для drag&drop) -->
+        <div class="interactive-area" id="interactiveArea">
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-text">
+                    <span class="icon">📋</span>
+                    <span>Drop here</span>
+                </div>
+            </div>
+            <div class="success-flash" id="successFlash">✨</div>
+        </div>
+        
+        <!-- ========================================== -->
+        <!-- ИНТЕРФЕЙС КАТ-СЦЕНЫ -->
+        <!-- ========================================== -->
+        <div class="cinematic-ui" id="cinematicUI">
+            <div class="dialogue-box" id="dialogueBox">
+                <div class="speaker-name" id="speakerName">● СТЮАРД</div>
+                <div class="dialogue-text" id="dialogueText">
+                    <span class="typewriter-cursor">|</span>
+                </div>
+                <div class="continue-hint" id="continueHint">✦ нажмите для продолжения ✦</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ========================================== -->
+    <!-- СКРИПТ -->
+    <!-- ========================================== -->
+    <script>
+        // ============================================
+        // КАТ-СЦЕНА — СЦЕНАРИЙ
+        // ============================================
+        
+        // Состояние
+        let isTyping = false;
+        let typewriterTimer = null;
+        let currentText = '';
+        let currentIndex = 0;
+        let isWaitingForInput = false;
+        let currentChoices = [];
+        let sceneComplete = false;
+        let isDragging = false;
+        let dragItem = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let itemsPlaced = 0;
+        let totalItemsToPlace = 0;
+        let currentSceneIndex = 0;
+        let dialogueQueue = [];
+        
+        // Элементы
+        const cursorEl = document.getElementById('customCursor');
+        const dialogueBox = document.getElementById('dialogueBox');
+        const speakerName = document.getElementById('speakerName');
+        const dialogueText = document.getElementById('dialogueText');
+        const continueHint = document.getElementById('continueHint');
+        const interactiveArea = document.getElementById('interactiveArea');
+        const dropZone = document.getElementById('dropZone');
+        const successFlash = document.getElementById('successFlash');
+        const container = document.getElementById('cinematicContainer');
+        
+        // ============================================
+        // КАСТОМНЫЙ КУРСОР
+        // ============================================
+        document.addEventListener('mousemove', function(e) {
+            cursorEl.style.left = e.clientX + 'px';
+            cursorEl.style.top = e.clientY + 'px';
+        });
+        
+        // Скрываем стандартный курсор
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.style.cursor = 'none';
+        });
+        
+        // ============================================
+        // СЦЕНАРИЙ
+        // ============================================
+        const scenes = [
+            // СЦЕНА 0: Прибытие
+            {
+                speaker: '● СТЮАРД',
+                text: 'Добро пожаловать на борт M.V. Prometheus, сэр...\nЯ вижу, у вас есть билет?',
+                choices: null,
+                action: null
+            },
+            // СЦЕНА 1: Просьба показать билет (интерактив)
+            {
+                speaker: '● СТЮАРД',
+                text: 'Прошу вас, предъявите билет для проверки.\nПеретащите его в обозначенную зону.',
+                choices: null,
+                action: 'ticket'
+            },
+            // СЦЕНА 2: Билет принят
+            {
+                speaker: '● СТЮАРД',
+                text: 'Благодарю... Билет в порядке.\nТеперь, позвольте взглянуть на ваш паспорт.',
+                choices: null,
+                action: 'passport'
+            },
+            // СЦЕНА 3: Паспорт принят
+            {
+                speaker: '● СТЮАРД',
+                text: 'Всё в порядке...\nИмя: Генри Хаус. Класс: Первый.\nДобро пожаловать на борт, сэр.',
+                choices: null,
+                action: null
+            },
+            // СЦЕНА 4: Выбор диалога
+            {
+                speaker: '● СТЮАРД',
+                text: 'Позвольте проводить вас в вашу каюту.\nИли вы хотели бы сначала осмотреть корабль?',
+                choices: [
+                    { text: 'Проводите в каюту, я устал с дороги', next: 5 },
+                    { text: 'Сначала осмотрю корабль', next: 6 }
+                ],
+                action: null
+            },
+            // СЦЕНА 5: В каюту
+            {
+                speaker: '● СТЮАРД',
+                text: 'Как пожелаете, сэр. Ваша каюта — B-12.\nОтличный выбор, вид на океан.\nЯ провожу вас.',
+                choices: null,
+                action: 'final'
+            },
+            // СЦЕНА 6: Осмотр
+            {
+                speaker: '● СТЮАРД',
+                text: 'Как пожелаете, сэр. Grand Salon находится\nна верхней палубе. Прекрасное место для\nвечернего коктейля.',
+                choices: null,
+                action: 'final'
+            }
+        ];
+        
+        // ============================================
+        // ЗАПУСК КАТ-СЦЕНЫ
+        // ============================================
+        function startCinematic() {
+            dialogueQueue = [];
+            currentSceneIndex = 0;
+            itemsPlaced = 0;
+            totalItemsToPlace = 0;
+            sceneComplete = false;
+            
+            // Показываем первую сцену
+            showScene(0);
+        }
+        
+        // ============================================
+        // ПОКАЗ СЦЕНЫ
+        // ============================================
+        function showScene(index) {
+            if (index >= scenes.length) {
+                finishCinematic();
+                return;
+            }
+            
+            const scene = scenes[index];
+            currentSceneIndex = index;
+            
+            // Скрываем интерактивную зону
+            interactiveArea.classList.remove('active');
+            dropZone.classList.remove('highlight');
+            
+            // Скрываем старые предметы
+            document.querySelectorAll('.draggable-item').forEach(el => el.remove());
+            
+            // Показываем диалог
+            speakerName.textContent = scene.speaker;
+            startTypewriter(scene.text, function() {
+                // После печати — проверяем действия
+                if (scene.action === 'ticket') {
+                    showTicketInteraction();
+                } else if (scene.action === 'passport') {
+                    showPassportInteraction();
+                } else if (scene.action === 'final') {
+                    showFinalScene();
+                } else if (scene.choices) {
+                    showChoices(scene.choices);
+                } else {
+                    // Обычный диалог — ждём клик
+                    isWaitingForInput = true;
+                    continueHint.style.display = 'block';
+                }
+            });
+        }
+        
+        // ============================================
+        // ПЕЧАТНАЯ МАШИНКА
+        // ============================================
+        function startTypewriter(text, callback) {
+            if (typewriterTimer) {
+                clearTimeout(typewriterTimer);
+                typewriterTimer = null;
+            }
+            
+            isTyping = true;
+            currentText = text;
+            currentIndex = 0;
+            
+            dialogueText.innerHTML = '<span class="typewriter-cursor">|</span>';
+            continueHint.style.display = 'none';
+            
+            const charSpeedMin = 40;
+            const charSpeedMax = 70;
+            
+            function typeChar() {
+                if (!isTyping) return;
+                
+                if (currentIndex < currentText.length) {
+                    let html = dialogueText.innerHTML;
+                    html = html.replace(/<span class="typewriter-cursor">[|]*<\/span>/, '');
+                    
+                    const char = currentText.charAt(currentIndex);
+                    const escaped = char === '<' ? '&lt;' : 
+                                   char === '>' ? '&gt;' : 
+                                   char === '&' ? '&amp;' : 
+                                   char === '\n' ? '<br>' : 
+                                   char === ' ' ? '&nbsp;' : char;
+                    
+                    dialogueText.innerHTML = html + escaped + '<span class="typewriter-cursor">|</span>';
+                    currentIndex++;
+                    
+                    let delay = charSpeedMin + Math.random() * (charSpeedMax - charSpeedMin);
+                    if (char === '.' || char === ',' || char === '!' || char === '?') {
+                        delay += 100 + Math.random() * 150;
+                    }
+                    if (char === '\n') {
+                        delay += 200 + Math.random() * 100;
+                    }
+                    if (Math.random() < 0.04) {
+                        delay += 150 + Math.random() * 250;
+                    }
+                    
+                    typewriterTimer = setTimeout(typeChar, delay);
+                } else {
+                    isTyping = false;
+                    let finalHtml = dialogueText.innerHTML;
+                    finalHtml = finalHtml.replace(/<span class="typewriter-cursor">[|]*<\/span>/, '');
+                    dialogueText.innerHTML = finalHtml;
+                    
+                    if (callback) callback();
+                }
+            }
+            
+            setTimeout(typeChar, 400);
+        }
+        
+        // ============================================
+        // ВАРИАНТЫ ОТВЕТОВ
+        // ============================================
+        function showChoices(choices) {
+            isWaitingForInput = false;
+            continueHint.style.display = 'none';
+            
+            const choicesContainer = document.createElement('div');
+            choicesContainer.className = 'choices-container';
+            
+            choices.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = choice.text;
+                btn.addEventListener('click', function() {
+                    // Убираем кнопки
+                    choicesContainer.remove();
+                    // Переходим к следующей сцене
+                    showScene(choice.next);
+                });
+                // Эффект наведения для кастомного курсора
+                btn.addEventListener('mouseenter', function() {
+                    cursorEl.style.transform = 'translate(-2px, -2px) scale(1.1)';
+                });
+                btn.addEventListener('mouseleave', function() {
+                    cursorEl.style.transform = 'translate(-4px, -4px) scale(1)';
+                });
+                choicesContainer.appendChild(btn);
+            });
+            
+            dialogueBox.appendChild(choicesContainer);
+        }
+        
+        // ============================================
+        // ИНТЕРАКТИВ: БИЛЕТ
+        // ============================================
+        function showTicketInteraction() {
+            interactiveArea.classList.add('active');
+            dropZone.style.display = 'flex';
+            dropZone.classList.add('highlight');
+            
+            const ticket = createDraggableItem('🎫', 'БИЛЕТ I КЛАССА', '#8b6914');
+            ticket.style.left = '15%';
+            ticket.style.top = '35%';
+            ticket.dataset.type = 'ticket';
+            
+            totalItemsToPlace = 1;
+            itemsPlaced = 0;
+            
+            // Обновляем текст зоны
+            dropZone.querySelector('.drop-text .icon').textContent = '🎫';
+            dropZone.querySelector('.drop-text span:last-child').textContent = 'Drop ticket here';
+        }
+        
+        // ============================================
+        // ИНТЕРАКТИВ: ПАСПОРТ
+        // ============================================
+        function showPassportInteraction() {
+            interactiveArea.classList.add('active');
+            dropZone.style.display = 'flex';
+            dropZone.classList.add('highlight');
+            
+            const passport = createDraggableItem('📘', 'ПАСПОРТ', '#2c4a6a');
+            passport.style.left = '20%';
+            passport.style.top = '45%';
+            passport.dataset.type = 'passport';
+            
+            totalItemsToPlace = 1;
+            itemsPlaced = 0;
+            
+            dropZone.querySelector('.drop-text .icon').textContent = '📘';
+            dropZone.querySelector('.drop-text span:last-child').textContent = 'Drop passport here';
+        }
+        
+        // ============================================
+        // СОЗДАНИЕ ПЕРЕТАСКИВАЕМОГО ПРЕДМЕТА
+        // ============================================
+        function createDraggableItem(icon, label, color) {
+            const item = document.createElement('div');
+            item.className = 'draggable-item';
+            item.innerHTML = `
+                <span class="item-glow" style="background:linear-gradient(135deg, ${color}22, transparent);"></span>
+                <span class="item-icon">${icon}</span>
+                ${label}
+            `;
+            
+            // Позиционируем рандомно
+            const x = 10 + Math.random() * 30;
+            const y = 20 + Math.random() * 40;
+            item.style.left = x + '%';
+            item.style.top = y + '%';
+            
+            container.appendChild(item);
+            
+            // Drag & Drop
+            let isDragging = false;
+            let offsetX, offsetY;
+            
+            item.addEventListener('mousedown', function(e) {
+                if (item.classList.contains('placed')) return;
+                isDragging = true;
+                const rect = item.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                item.style.zIndex = 50;
+                item.style.cursor = 'grabbing';
+            });
+            
+            document.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                item.style.left = (e.clientX - offsetX) + 'px';
+                item.style.top = (e.clientY - offsetY) + 'px';
+                item.style.position = 'fixed';
+                item.style.transform = 'scale(1.02)';
+                
+                // Проверяем попадание в зону
+                const dropRect = dropZone.getBoundingClientRect();
+                const itemRect = item.getBoundingClientRect();
+                const centerX = itemRect.left + itemRect.width/2;
+                const centerY = itemRect.top + itemRect.height/2;
+                
+                if (centerX > dropRect.left && centerX < dropRect.right &&
+                    centerY > dropRect.top && centerY < dropRect.bottom) {
+                    dropZone.style.borderColor = 'rgba(212, 175, 55, 0.6)';
+                    dropZone.style.background = 'rgba(212, 175, 55, 0.08)';
+                } else {
+                    dropZone.style.borderColor = 'rgba(212, 175, 55, 0.15)';
+                    dropZone.style.background = 'rgba(212, 175, 55, 0.02)';
+                }
+            });
+            
+            document.addEventListener('mouseup', function(e) {
+                if (!isDragging) return;
+                isDragging = false;
+                item.style.cursor = 'grab';
+                item.style.transform = 'scale(1)';
+                item.style.position = 'absolute';
+                
+                // Проверяем дроп
+                const dropRect = dropZone.getBoundingClientRect();
+                const itemRect = item.getBoundingClientRect();
+                const centerX = itemRect.left + itemRect.width/2;
+                const centerY = itemRect.top + itemRect.height/2;
+                
+                if (centerX > dropRect.left && centerX < dropRect.right &&
+                    centerY > dropRect.top && centerY < dropRect.bottom) {
+                    // Успешно!
+                    item.classList.add('placed');
+                    dropZone.style.borderColor = 'rgba(74, 222, 128, 0.3)';
+                    dropZone.style.background = 'rgba(74, 222, 128, 0.05)';
+                    
+                    // Эффект успеха
+                    successFlash.textContent = '✅';
+                    successFlash.className = 'success-flash show';
+                    setTimeout(function() {
+                        successFlash.className = 'success-flash';
+                    }, 1200);
+                    
+                    itemsPlaced++;
+                    
+                    if (itemsPlaced >= totalItemsToPlace) {
+                        setTimeout(function() {
+                            dropZone.style.display = 'none';
+                            interactiveArea.classList.remove('active');
+                            // Переходим к следующей сцене
+                            showScene(currentSceneIndex + 1);
+                        }, 800);
+                    }
+                } else {
+                    // Возвращаем на место
+                    item.style.position = 'absolute';
+                    const rect = container.getBoundingClientRect();
+                    const relX = ((e.clientX - rect.left) / rect.width) * 100;
+                    const relY = ((e.clientY - rect.top) / rect.height) * 100;
+                    item.style.left = Math.min(Math.max(relX - 5, 5), 70) + '%';
+                    item.style.top = Math.min(Math.max(relY - 5, 5), 70) + '%';
+                }
+                
+                dropZone.style.borderColor = 'rgba(212, 175, 55, 0.15)';
+                dropZone.style.background = 'rgba(212, 175, 55, 0.02)';
+            });
+            
+            return item;
+        }
+        
+        // ============================================
+        // ФИНАЛЬНАЯ СЦЕНА
+        // ============================================
+        function showFinalScene() {
+            isWaitingForInput = true;
+            continueHint.style.display = 'block';
+            continueHint.textContent = '✦ нажмите, чтобы войти на борт ✦';
+        }
+        
+        // ============================================
+        // ЗАВЕРШЕНИЕ КАТ-СЦЕНЫ
+        // ============================================
+        function finishCinematic() {
+            sceneComplete = true;
+            continueHint.style.display = 'none';
+            
+            // Фейд-аут
+            const fadeOverlay = document.createElement('div');
+            fadeOverlay.className = 'fade-overlay';
+            document.body.appendChild(fadeOverlay);
+            
+            setTimeout(function() {
+                fadeOverlay.classList.add('active');
+            }, 100);
+            
+            setTimeout(function() {
+                // Показываем финальное сообщение
+                dialogueText.innerHTML = '🚢 Добро пожаловать на борт M.V. Prometheus, сэр!<br><br><span style="font-size:0.6rem;color:rgba(212,175,55,0.4);">Кат-сцена завершена. Нажмите для входа в игру.</span>';
+                speakerName.textContent = '● СИСТЕМА';
+                continueHint.style.display = 'block';
+                continueHint.textContent = '✦ нажмите, чтобы продолжить ✦';
+                isWaitingForInput = true;
+                
+                fadeOverlay.classList.remove('active');
+                fadeOverlay.style.display = 'none';
+            }, 2500);
+        }
+        
+        // ============================================
+        // КЛИК ДЛЯ ПРОДОЛЖЕНИЯ
+        // ============================================
+        document.addEventListener('click', function(e) {
+            // Игнорируем клики по интерактивным элементам
+            if (e.target.closest('.draggable-item') || 
+                e.target.closest('.choice-btn') ||
+                e.target.closest('.drop-zone')) {
+                return;
+            }
+            
+            if (isTyping) return;
+            
+            if (isWaitingForInput) {
+                isWaitingForInput = false;
+                continueHint.style.display = 'none';
+                
+                if (sceneComplete) {
+                    // Выход из кат-сцены
+                    document.body.innerHTML = `
+                        <div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0a0808;font-family:'Courier New',monospace;color:#d4af37;flex-direction:column;gap:20px;">
+                            <div style="font-size:4rem;">🚢</div>
+                            <div style="letter-spacing:4px;text-transform:uppercase;font-size:1.2rem;">Добро пожаловать на борт!</div>
+                            <div style="color:rgba(212,175,55,0.3);font-size:0.7rem;letter-spacing:2px;">Кат-сцена завершена</div>
+                            <button onclick="location.reload()" style="margin-top:20px;padding:10px 30px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.15);border-radius:4px;color:#d4af37;font-family:'Courier New',monospace;font-size:0.7rem;cursor:pointer;letter-spacing:2px;transition:all 0.3s ease;">↻ ПРОСМОТРЕТЬ СНОВА</button>
+                        </div>
+                    `;
+                    document.body.style.cursor = 'default';
+                    return;
+                }
+                
+                showScene(currentSceneIndex + 1);
+            }
+        });
+        
+        // ============================================
+        // ЗАПУСК
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(startCinematic, 500);
+            
+            // Эффект "проявления" при загрузке
+            container.style.opacity = '0';
+            container.style.transition = 'opacity 1.5s ease';
+            setTimeout(function() {
+                container.style.opacity = '1';
+            }, 200);
+        });
+    </script>
+</body>
+</html>

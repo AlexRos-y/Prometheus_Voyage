@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,44 +9,74 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/game.css">
     
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Courier+Prime&display=swap" rel="stylesheet">
+    
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 </head>
 <body>
+    <!-- Фон и частицы -->
+    <div class="bg-pattern"></div>
+    <div class="floating-particles">
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div>
+    </div>
+
     <div class="game-container">
         <!-- ========================================== -->
-        <!-- ВЕРХНЯЯ ПАНЕЛЬ: СУДНО + НОВОСТИ -->
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ: КОРАБЛЬ + ГАЗЕТА -->
         <!-- ========================================== -->
         <div class="game-top">
-            <!-- СУДНО -->
-            <div class="game-ship-view">
-                <div class="ship-frame">
-                    <div class="ship-placeholder">
-                        <span class="ship-icon">🚢</span>
-                        <div class="ship-label">M.V. PROMETHEUS</div>
-                        <div class="ship-location" id="roomNameDisplay">Loading...</div>
+            <!-- КОРАБЛЬ (на всю ширину) -->
+            <div class="ship-panel">
+                <div class="ship-container">
+                    <div class="ship-animation" id="shipAnimation">
+                        <div class="ship-hull">
+                            <div class="ship-body">
+                                <div class="ship-deck"></div>
+                                <div class="ship-cabin"></div>
+                                <div class="ship-funnel"></div>
+                                <div class="ship-smoke"></div>
+                                <div class="ship-wake"></div>
+                            </div>
+                        </div>
+                        <div class="ship-logo">
+                            <span class="ship-name">M.V. PROMETHEUS</span>
+                            <span class="ship-sub">United States Line · 1927</span>
+                        </div>
                     </div>
-                    <div class="ship-waves"></div>
+                    <div class="ship-waves-bg"></div>
                 </div>
-            </div>
-            
-            <!-- НОВОСТИ -->
-            <div class="game-news">
-                <div class="news-header">
-                    <span class="news-time" id="gameTime">🕐 --:-- MSK</span>
-                    <span class="news-date" id="gameDate">-- ------ ----</span>
-                </div>
-                <div class="news-content" id="newsContent">
-                    <!-- Сюда динамически загружаются ивенты -->
+                
+                <!-- ГАЗЕТА (поверх корабля, справа) -->
+                <div class="news-panel-overlay">
+                    <div class="game-news newspaper-style">
+                        <div class="news-header">
+                            <span class="news-title">📰 СУДОВАЯ ГАЗЕТА</span>
+                            <span class="news-date" id="gameDate">-- ------ ----</span>
+                        </div>
+                        <div class="news-divider"></div>
+                        <div class="news-content" id="newsContent">
+                            <!-- Динамически загружается -->
+                        </div>
+                        <div class="news-footer">
+                            <span class="news-time" id="gameTime">🕐 --:-- MSK</span>
+                            <span class="news-edition">CHRISTMAS CRUISE 1927</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- СРЕДНЯЯ ПАНЕЛЬ: ЧАТ + ЛОКАЦИЯ -->
+        <!-- НИЖНЯЯ ПАНЕЛЬ: ЧАТ + ЛОКАЦИЯ + СТАТЫ -->
         <!-- ========================================== -->
-        <div class="game-middle">
-            <!-- ЧАТ -->
-            <div class="game-chat">
+        <div class="game-bottom">
+            <!-- ЛЕВАЯ ЧАСТЬ: ЧАТ -->
+            <div class="chat-panel">
                 <div class="chat-tabs">
                     <button class="chat-tab active" data-chat="local">📍 Local</button>
                     <button class="chat-tab" data-chat="global">🌍 Global</button>
@@ -61,59 +91,65 @@
                 <div class="mention-suggestions" id="mentionSuggestions" style="display:none;"></div>
             </div>
 
-            <!-- ЛОКАЦИЯ -->
-            <div class="game-location">
-                <div class="location-header">
-                    <span class="location-name" id="roomIcon">🛋️ <span id="roomNameDisplay2">Loading...</span></span>
-                    <span class="location-players" id="playerCount">👥 0</span>
-                </div>
-                <div class="location-image" id="locationImage">
-                    <div class="location-placeholder">
-                        <span class="location-icon">🌊</span>
-                        <div class="location-label">Loading...</div>
+            <!-- ПРАВАЯ ЧАСТЬ: ЛОКАЦИЯ + СТАТЫ -->
+            <div class="right-panel">
+                <!-- ЛОКАЦИЯ -->
+                <div class="location-panel">
+                    <div class="location-header">
+                        <span class="location-name">
+                            <span id="roomIcon">🛏️</span>
+                            <span id="roomNameDisplay">Loading...</span>
+                            <button class="room-info-btn" id="roomInfoBtn" title="Room Info">?</button>
+                        </span>
+                        <span class="location-players" id="playerCount">👥 0</span>
+                    </div>
+                    <div class="location-body">
+                        <div class="location-image" id="locationImage">
+                            <div class="location-placeholder">
+                                <span class="location-icon">🌊</span>
+                                <span class="location-label">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="location-players-list" id="playerList">
+                            <div class="empty-players">👤 No one here</div>
+                        </div>
+                    </div>
+                    <div class="location-actions" id="roomActions">
+                        <span style="color:var(--ink-pale);font-size:0.6rem;">Loading...</span>
                     </div>
                 </div>
-                <div class="location-actions" id="roomActions">
-                    <span style="color:var(--color-text-dim);font-size:0.6rem;">Loading...</span>
-                </div>
-                <div class="location-players-list" id="playerList">
-                    <div class="empty-players">👤 No one here</div>
+
+                <!-- СТАТЫ -->
+                <div class="stats-panel" id="gameStats">
+                    <!-- Динамически загружаются -->
                 </div>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- НИЖНЯЯ ПАНЕЛЬ: СТАТЫ + ДЕЙСТВИЯ -->
+        <!-- НИЖНЯЯ ПАНЕЛЬ ДЕЙСТВИЙ -->
         <!-- ========================================== -->
-        <div class="game-bottom">
-            <!-- СТАТЫ -->
-            <div class="game-stats" id="gameStats">
-                <!-- Загружается динамически -->
-            </div>
-
-            <!-- ДЕЙСТВИЯ -->
-            <div class="game-actions">
-                <button class="action-btn" onclick="showSettings()" title="Settings">
-                    <span class="action-icon">⚙️</span>
-                    <span class="action-label">Settings</span>
-                </button>
-                <button class="action-btn" onclick="showFoodMenu()" title="Food">
-                    <span class="action-icon">🍽️</span>
-                    <span class="action-label">Eat</span>
-                </button>
-                <button class="action-btn" onclick="startSleep()" title="Sleep">
-                    <span class="action-icon">💤</span>
-                    <span class="action-label">Sleep</span>
-                </button>
-                <button class="action-btn" onclick="washUp()" title="Wash">
-                    <span class="action-icon">🧼</span>
-                    <span class="action-label">Wash</span>
-                </button>
-                <button class="action-btn" onclick="logoutGame()" title="Logout">
-                    <span class="action-icon">🚪</span>
-                    <span class="action-label">Exit</span>
-                </button>
-            </div>
+        <div class="game-actions-bar">
+            <button class="action-btn" onclick="showSettings()" title="Settings">
+                <span class="action-icon">⚙️</span>
+                <span class="action-label">Settings</span>
+            </button>
+            <button class="action-btn" onclick="showFoodMenu()" title="Food">
+                <span class="action-icon">🍽️</span>
+                <span class="action-label">Eat</span>
+            </button>
+            <button class="action-btn" onclick="startSleep()" title="Sleep">
+                <span class="action-icon">💤</span>
+                <span class="action-label">Sleep</span>
+            </button>
+            <button class="action-btn" onclick="washUp()" title="Wash">
+                <span class="action-icon">🧼</span>
+                <span class="action-label">Wash</span>
+            </button>
+            <button class="action-btn" onclick="logoutGame()" title="Logout">
+                <span class="action-icon">🚪</span>
+                <span class="action-label">Exit</span>
+            </button>
         </div>
     </div>
 
@@ -129,7 +165,7 @@
                 <button class="modal-close" onclick="closePlayerCard()">✕</button>
             </div>
             <div class="modal-body" id="playerCardBody">
-                <div style="text-align:center;padding:20px;color:var(--color-text-dim);">⏳ Loading...</div>
+                <div style="text-align:center;padding:20px;color:var(--ink-pale);">⏳ Loading...</div>
             </div>
         </div>
     </div>
@@ -142,7 +178,7 @@
                 <button class="modal-close" onclick="closeRoomInfo()">✕</button>
             </div>
             <div class="modal-body room-info-body" id="roomInfoBody">
-                <div style="text-align:center;padding:20px;color:var(--color-text-dim);">⏳ Loading...</div>
+                <div style="text-align:center;padding:20px;color:var(--ink-pale);">⏳ Loading...</div>
             </div>
         </div>
     </div>
@@ -165,11 +201,11 @@
                 </div>
                 <div class="setting-item">
                     <span class="setting-label">👔 Outfit URL</span>
-                    <input type="text" id="outfitInput" class="settings-input" placeholder="https://example.com/outfit.png" style="width:100%;padding:6px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,55,0.06);border-radius:4px;color:#e8e8e8;font-size:0.7rem;margin-top:4px;">
+                    <input type="text" id="outfitInput" class="settings-input" placeholder="https://example.com/outfit.png">
                     <span class="setting-hint">Link to your character's outfit image (shown in player card)</span>
                     <div style="display:flex;gap:6px;margin-top:4px;">
-                        <button onclick="saveOutfit()" style="padding:4px 14px;background:rgba(212,175,55,0.15);border:1px solid rgba(212,175,55,0.2);border-radius:4px;color:#d4af37;cursor:pointer;font-size:0.65rem;">💾 Save</button>
-                        <button onclick="removeOutfit()" style="padding:4px 14px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.15);border-radius:4px;color:#ef4444;cursor:pointer;font-size:0.65rem;">🗑️ Remove</button>
+                        <button onclick="saveOutfit()" style="padding:4px 16px;background:var(--gold-glow);border:1px solid var(--line-gold);border-radius:var(--radius-sm);color:var(--gold-deep);cursor:pointer;font-size:0.65rem;transition:all var(--transition);">💾 Save</button>
+                        <button onclick="removeOutfit()" style="padding:4px 16px;background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.15);border-radius:var(--radius-sm);color:#b54a30;cursor:pointer;font-size:0.65rem;transition:all var(--transition);">🗑️ Remove</button>
                     </div>
                 </div>
             </div>
@@ -184,7 +220,7 @@
                 <button class="modal-close" onclick="closeFoodMenu()">✕</button>
             </div>
             <div class="modal-body" id="foodMenuBody">
-                <!-- Загружается динамически -->
+                <!-- Динамически загружается -->
             </div>
         </div>
     </div>
